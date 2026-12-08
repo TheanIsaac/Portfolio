@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import Image from "next/image"
 import { ArrowLeft, ArrowUpRight, Code, ExternalLink, Mic, MoveRight } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -151,6 +152,23 @@ export default function VocaPersonaArticle() {
               (Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism). A connection indicator at
               the bottom confirms that the browser is linked to the backend inference service.
             </p>
+
+            <div className="mt-7">
+              <DemoFigure
+                number="01"
+                title="Interview prompt and trait panel"
+                description="The user speaks an answer to an open-ended question, sees the live transcript, and views updated Big Five trait scores underneath."
+              >
+                <Image
+                  src="/VocaPersona.png"
+                  alt="VocaPersona interface showing an open-ended interview question, microphone button, live transcript box, and Big Five personality trait bars"
+                  width={3408}
+                  height={1938}
+                  sizes="(max-width: 1024px) 100vw, 760px"
+                  className="h-auto w-full object-cover"
+                />
+              </DemoFigure>
+            </div>
 
             <div className="mt-8 border-y border-[#d2deec] py-6 dark:border-[#22324a]">
               <h3 className="mb-5 text-lg font-semibold">Live session flow in the browser</h3>
@@ -307,6 +325,32 @@ function SectionHeading({ number, title }: { number: string; title: string }) {
       <span className="text-xs font-semibold tracking-[0.12em] text-[#2563eb] dark:text-[#60a5fa]">{number}</span>
       <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">{title}</h2>
     </div>
+  )
+}
+
+function DemoFigure({
+  number,
+  title,
+  description,
+  className,
+  children,
+}: {
+  number: string
+  title: string
+  description: string
+  className?: string
+  children: React.ReactNode
+}) {
+  return (
+    <figure className={`min-w-0 border-y border-[#d2deec] py-4 dark:border-[#22324a] ${className ?? ""}`}>
+      <div className="relative overflow-hidden bg-[#e5eef9] dark:bg-[#132036]">{children}</div>
+      <figcaption className="pt-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#2563eb] dark:text-[#60a5fa]">
+          {number} / {title}
+        </p>
+        <p className="mt-2 text-sm leading-6 text-[#4b5d75] dark:text-[#a6b8d0]">{description}</p>
+      </figcaption>
+    </figure>
   )
 }
 

@@ -166,9 +166,9 @@ export default function KaizenArticle() {
                 description="Generating a seven-task roadmap, viewing workout block instructions, logging activity metrics, and checking the calendar and D3.js charts."
               >
                 <video
-                  src="/KaizenDemo.mov"
+                  src="/KaizenDemo.mp4"
                   aria-label="Screen recording of Kaizen generating a 7-task health roadmap and updating workout analysis charts"
-                  className="h-full w-full object-cover"
+                  className="aspect-video w-full bg-[#0f1713] object-contain"
                   controls
                   playsInline
                   preload="metadata"
