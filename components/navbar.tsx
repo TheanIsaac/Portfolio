@@ -40,7 +40,7 @@ export default function Navbar() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/#portfolio", label: "Portfolio" },
-    { href: "/blog/predictive-delay-engine", label: "Blog" },
+    { href: "/blog", label: "Blog" },
     { href: "/#contact", label: "Contact" },
   ]
 
