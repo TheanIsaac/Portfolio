@@ -391,7 +391,47 @@ export default function PredictiveDelayEngineArticle() {
                 are available, how urgent each job is, and how accurate the forecasts are.
               </p>
             </section>
+        </article>
 
+        <section id="showcase" className="mx-auto mt-12 max-w-7xl scroll-mt-24">
+          <figure className="border-y border-[#d8ded8] py-5 dark:border-[#35433b]">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#c25435] dark:text-[#f18a68]">
+                  Interactive Replay / Paired Simulations
+                </p>
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-[#52645b] dark:text-[#b7c4bc]">
+                  Compare sequential farthest-point dispatch against CP-SAT slot optimization using the Predictive
+                  Delay Engine&apos;s lane forecasts across 7 paired scenarios (pre-entry swaps and zone-fill assignment).
+                </p>
+              </div>
+              <a
+                href="/showcase/index.html?full=1"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-[#a9482e] underline decoration-[#d25c3b]/50 underline-offset-4 hover:text-[#d25c3b] dark:text-[#f18a68]"
+              >
+                Open full view <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+            <div className="overflow-hidden rounded-lg border border-[#294557] bg-[#081521] shadow-lg">
+              <iframe
+                src="/showcase/index.html?embed=1"
+                title="Interactive paired simulation comparing JAS farthest-point dispatch with CP-SAT slot optimization"
+                className="block h-[1180px] w-full border-0 md:h-[900px] lg:h-[820px]"
+                loading="lazy"
+                allow="fullscreen; clipboard-write"
+              />
+            </div>
+            <figcaption className="mt-3 text-sm leading-6 text-[#65756c] dark:text-[#9eadA3]">
+              Use the playlist to switch between pre-entry swaps and zone-fill assignment scenarios, scrub the
+              timeline or jump between decisions, toggle the predicted-delay heatmap horizon, and click{" "}
+              <span className="font-medium text-[#192621] dark:text-[#edf2ed]">Inspect</span> to view solver inputs.
+            </figcaption>
+          </figure>
+        </section>
+
+        <article className="mx-auto max-w-3xl">
             <footer className="mt-16 flex flex-wrap items-center justify-between gap-5 border-t border-[#d8ded8] pt-6 dark:border-[#35433b]">
               <p className="text-sm text-[#65756c] dark:text-[#9eadA3]">Predictive Delay Engine / Autonomous fleet systems</p>
               <Link

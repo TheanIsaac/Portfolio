@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Slot optimization · FMS Traffic Replay</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var embed = p.get("embed") === "1" || (window.self !== window.top && p.get("full") !== "1");
+      if (embed) document.documentElement.classList.add("embed");
+    })();
+  </script>
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="showcase.css">
+  <script defer src="vendor/maplibre-gl.js"></script>
+  <script defer src="replay_state.js"></script>
+  <script defer src="showcase.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="shell line">
+      <div class="brand line">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#6ce3cb"/>
+          <path d="M7 22h4c7 0 5-12 12-12h2M7 10h4c7 0 5 12 12 12h2M21 6l4 4-4 4" fill="none" stroke="#0a2730" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        FMS Traffic Replay <span class="kicker">Slot optimization</span>
+      </div>
+      <div class="tools line">
+        <a id="openFull" href="index.html?full=1" target="_blank" rel="noopener">Full view ↗</a>
+        <button id="share" disabled>Copy link</button>
+        <button id="fullscreen" title="Toggle full screen (F)" aria-label="Toggle full screen">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+        </button>
+        <button id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <nav id="sets" aria-label="Comparison set"></nav>
+    <nav id="playlist" aria-label="Scenario playlist"></nav>
+    <p id="status" role="status">Loading scenarios…</p>
+    <noscript>Enable JavaScript to view the paired replays.</noscript>
+    <div id="stage" hidden>
+      <div class="intro line">
+        <div>
+          <div class="line"><h1 id="title"></h1><span id="quality" class="badge"></span></div>
+          <p id="description"></p>
+        </div>
+        <div class="line tools">
+          <label class="line">Heatmap
+            <select id="horizon" aria-label="Forecast horizon">
+              <option value="auto">CP-SAT input</option>
+            </select>
+            <span id="tour-horizon"></span>
+          </label>
+          <label class="line"><span class="kicker">Linked</span>
+            <select id="vehicle" aria-label="Highlight a vehicle in both maps"></select>
+          </label>
+          <button id="fit" title="Fit vehicles and destinations to both maps">Fit view</button>
+          <button id="row" title="Zoom both maps to the slots">Row</button>
+        </div>
+      </div>
+      <div id="warning" role="status" hidden></div>
+      <section id="pair" aria-label="Synchronized replay comparison"></section>
+      <div class="key line">
+        <span><i class="solid"></i>Destination link</span>
+        <span><i class="dashed"></i>Proposal only</span>
+        <span>Predicted delay &nbsp; 0 <i class="heat"></i> 30+ s</span>
+        <span id="incident"></span>
+      </div>
+      <section class="player" aria-label="Playback">
+        <div class="line chapters">
+          <span class="kicker">Jump to</span>
+          <div id="moments" class="line"></div>
+          <button id="resultJump">Results →</button>
+        </div>
+        <div class="line scrub">
+          <output id="clock" for="time"></output>
+          <div class="rail">
+            <div id="ticks" aria-hidden="true"></div>
+            <input id="time" aria-label="Simulation time" type="range" step="any">
+          </div>
+          <span id="end"></span>
+        </div>
+        <div class="line transport">
+          <div class="line">
+            <button id="play" class="primary" aria-keyshortcuts="Space">▶ Play</button>
+            <button id="rewind" title="Replay the previous 10 seconds">↶ 10 s</button>
+            <button id="prev" title="Previous decision ([)" aria-label="Previous decision">❮</button>
+            <button id="next" title="Next decision (])">Next decision ❯</button>
+            <select id="speed" aria-label="Playback speed">
+              <option value="1">1×</option><option value="2">2×</option>
+              <option value="5" selected>5×</option><option value="10">10×</option>
+              <option value="25">25×</option><option value="50">50×</option>
+            </select>
+          </div>
+          <label title="Pause at the first incident and the first material policy decision"><input id="autoPause" type="checkbox" checked> Pause at key moments</label>
+          <span id="summary"></span>
+        </div>
+      </section>
+      <section id="results" hidden aria-label="Measured results"></section>
+      <details id="source">
+        <summary>Scenario source &amp; model</summary>
+        <p id="inspiration"></p>
+        <p>Checkpoint: <code id="checkpoint"></code></p>
+        <p>Physical SFS traffic only. The heatmap shows the model's directional drop-off lanes at the horizon nearest the selected vehicle’s ETA. Choose a fixed horizon to explore other predictions without changing the recorded solve. A leading vehicle’s own service may be excluded by the optimizer.</p>
+      </details>
+    </div>
+  </main>
+  <template id="branch">
+    <article class="world">
+      <div class="line world-head">
+        <h2></h2>
+        <span class="phase"></span>
+        <label><input class="forecast" type="checkbox" checked> Forecast</label>
+      </div>
+      <div class="map-stage">
+        <div class="map"></div>
+        <div class="markers"></div>
+        <div class="map-note"></div>
+        <div class="vehicle-note"></div>
+      </div>
+      <div class="slots"></div>
+      <div class="decision">
+        <div class="line">
+          <span class="verdict badge"></span>
+          <strong class="action"></strong>
+          <button class="inspect">Inspect ↗</button>
+        </div>
+        <div class="reason"></div>
+      </div>
+    </article>
+  </template>
+  <dialog id="drawer" aria-labelledby="drawerTitle">
+    <div class="line dialog-head">
+      <h2 id="drawerTitle">Decision inspector</h2>
+      <form method="dialog"><button aria-label="Close inspector">✕</button></form>
+    </div>
+    <div class="dialog-body">
+      <div class="line">
+        <select id="side" aria-label="Inspected branch">
+          <option value="control">Keep original slots</option>
+          <option value="treatment">Allow CP-SAT changes</option>
+        </select>
+      </div>
+      <label for="history" class="kicker">Recorded decisions through the cursor</label>
+      <select id="history"></select>
+      <div id="detail"></div>
+    </div>
+  </dialog>
+  <dialog id="shortcuts" aria-labelledby="helpTitle">
+    <div class="line dialog-head">
+      <h2 id="helpTitle">Keyboard shortcuts</h2>
+      <form method="dialog"><button aria-label="Close shortcuts">✕</button></form>
+    </div>
+    <dl>
+      <dt>Space</dt><dd>Play / pause</dd>
+      <dt>← &nbsp; →</dt><dd>Seek 10 seconds</dd>
+      <dt>[ &nbsp; ]</dt><dd>Previous / next decision</dd>
+      <dt>Home / End</dt><dd>Start / results</dd>
+      <dt>I</dt><dd>Inspect CP-SAT decisions</dd>
+      <dt>F</dt><dd>Toggle full screen</dd>
+      <dt>Esc</dt><dd>Close dialog</dd>
+    </dl>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,51 @@
+[
+  {
+    "order": 1,
+    "group": "swaps",
+    "name": "swaps_farthest_queue",
+    "title": "Reorder a farthest-point row fill",
+    "file": "data/swaps_farthest_queue.json.gz"
+  },
+  {
+    "order": 2,
+    "group": "swaps",
+    "name": "swaps_pickup_exchange",
+    "title": "Exchange queued trucks after a loop",
+    "file": "data/swaps_pickup_exchange.json.gz"
+  },
+  {
+    "order": 3,
+    "group": "swaps",
+    "name": "swaps_upstream_blocker",
+    "title": "Queue behind truck E and 180s blockage",
+    "file": "data/swaps_upstream_blocker.json.gz"
+  },
+  {
+    "order": 4,
+    "group": "assignment",
+    "name": "assign_fifo_4",
+    "title": "Fill 4 slots in arrival order",
+    "file": "data/assign_fifo_4.json.gz"
+  },
+  {
+    "order": 5,
+    "group": "assignment",
+    "name": "assign_fifo_5",
+    "title": "Fill 5 slots from staggered rows",
+    "file": "data/assign_fifo_5.json.gz"
+  },
+  {
+    "order": 6,
+    "group": "assignment",
+    "name": "assign_converge_6",
+    "title": "Converging 6-truck peak on LAR09",
+    "file": "data/assign_converge_6.json.gz"
+  },
+  {
+    "order": 7,
+    "group": "assignment",
+    "name": "assign_two_rows_6",
+    "title": "Balance 6 trucks across two rows",
+    "file": "data/assign_two_rows_6.json.gz"
+  }
+]
