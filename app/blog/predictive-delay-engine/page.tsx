@@ -432,6 +432,170 @@ export default function PredictiveDelayEngineArticle() {
         </section>
 
         <article className="mx-auto max-w-3xl">
+          <div className="mt-10 space-y-10 leading-7">
+            <section id="how-to-read-showcase" className="scroll-mt-24">
+              <h3 className="text-xl font-semibold">What this showcase is meant to prove</h3>
+              <p className="mt-3">
+                In a one-way yard row, vehicles cannot overtake one another. If dispatch assigns the earlier arrival to
+                a slot near the entrance and a later arrival to a deeper slot, the later vehicle arrives and gets stuck
+                behind the first vehicle while it services its container. Every scenario above runs the{" "}
+                <strong className="font-semibold">exact same traffic seed and target jobs</strong> through two policies
+                side by side inside the simulator to isolate whether forecast-aware slot optimization prevents those
+                blocking cascades:
+              </p>
+              <ul className="mt-4 space-y-2 pl-5 [&_li]:list-disc">
+                <li>
+                  <strong className="font-semibold">Left (blue) — Baseline control:</strong> sequential JAS
+                  farthest-point dispatch with no swaps. It spaces reservations across a row without coordinating
+                  arrival order.
+                </li>
+                <li>
+                  <strong className="font-semibold">Right (mint) — CP-SAT treatment:</strong> uses the Predictive
+                  Delay Engine&apos;s lane delay forecasts and arrival-order scenarios to optimize slot choices.{" "}
+                  <strong className="font-semibold">Set 1 (Pre-entry swaps)</strong> starts from the same JAS base
+                  assignments and only tests whether swapping queued reservations before vehicles enter the row reduces
+                  waiting. <strong className="font-semibold">Set 2 (Zone-fill assignment)</strong> disables swaps and
+                  compares the initial assignment decision alone.
+                </li>
+              </ul>
+              <p className="mt-4">
+                This proves the <strong className="font-semibold">assignment and swap mechanism in simulation</strong>{" "}
+                under controlled, reproducible conditions — it is not a claim of live production throughput gains. In
+                the results table, <strong className="font-semibold">Drop-off wait</strong> is total non-servicing
+                time below 0.25 m/s (including upstream stops), and{" "}
+                <strong className="font-semibold">Fleet finish</strong> is when the last target job completes.
+              </p>
+            </section>
+
+            <section className="grid gap-8 border-y border-[#d8ded8] py-7 dark:border-[#35433b] sm:grid-cols-2">
+              <div>
+                <h3 className="text-lg font-semibold">How to read the map &amp; strips</h3>
+                <ul className="mt-3 space-y-2.5 text-sm leading-6 text-[#52645b] dark:text-[#b7c4bc]">
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Solid colored lines:</span> link
+                    each vehicle to its currently committed drop-off slot (blue on the control side, mint on CP-SAT).
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Dashed amber outline:</span> a{" "}
+                    <em>proposed</em> swap that has not been committed to the vehicle&apos;s reservation.
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Colored lanes (heatmap):</span>{" "}
+                    predicted lane delay from green (0 s) through yellow and orange to red (30+ s). Hover any colored
+                    lane to inspect its delay across all forecast horizons.
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Red hatched lane:</span> an
+                    explicitly recorded roadblock or lane closure (seen in scenario 03).
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Vehicle border colors:</span>{" "}
+                    <span className="font-medium text-[#1673d1] dark:text-[#4ea8ff]">blue</span> moving,{" "}
+                    <span className="font-medium text-[#c96a00] dark:text-[#ff9f43]">orange</span> waiting,{" "}
+                    <span className="font-medium text-[#188c56] dark:text-[#39d98a]">green</span> servicing,{" "}
+                    <span className="font-medium text-[#c93b3b] dark:text-[#ff6b6b]">red</span> stopped,{" "}
+                    <span className="font-medium text-[#8a6d00] dark:text-[#ffde59]">yellow</span> rerouting.
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Slot strip below each map:</span>{" "}
+                    shows row slots in travel order (arrow points deeper into the row). If an earlier-arriving truck sits
+                    in a shallower slot than a later truck, a blocking queue is likely.
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold">How to use the controls</h3>
+                <ul className="mt-3 space-y-2.5 text-sm leading-6 text-[#52645b] dark:text-[#b7c4bc]">
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Switch sets &amp; scenarios:</span>{" "}
+                    use the top tabs for Set 1 (swaps) vs. Set 2 (assignment) and pick any of the 7 scenarios in the
+                    playlist. Each opens directly at the first <code className="text-xs">Assignment</code> decision.
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Play &amp; jump to moments:</span>{" "}
+                    press <strong className="font-medium">Play</strong> (or <kbd className="rounded border border-[#d8ded8] px-1 text-xs dark:border-[#35433b]">Space</kbd>),
+                    change speed (1×–50×), or use <strong className="font-medium">Next decision</strong> (
+                    <kbd className="rounded border border-[#d8ded8] px-1 text-xs dark:border-[#35433b]">[</kbd> /{" "}
+                    <kbd className="rounded border border-[#d8ded8] px-1 text-xs dark:border-[#35433b]">]</kbd>) and the
+                    chapter buttons (<strong className="font-medium">Assignment</strong>,{" "}
+                    <strong className="font-medium">Decision</strong>, <strong className="font-medium">Service</strong>,{" "}
+                    <strong className="font-medium">Results →</strong>).
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Explore the forecast:</span>{" "}
+                    switch the <strong className="font-medium">Heatmap</strong> dropdown between{" "}
+                    <em>CP-SAT input</em> (horizon matching the selected vehicle&apos;s ETA), <em>Auto · cycle all</em>,{" "}
+                    <em>Peak · all horizons</em>, or a fixed horizon.
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Follow one vehicle:</span> click
+                    any vehicle marker, slot cell, or the <strong className="font-medium">Linked</strong> selector to
+                    highlight that vehicle across both synchronized maps. Use <strong className="font-medium">Row</strong>{" "}
+                    to zoom straight into the target slots.
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#192621] dark:text-[#edf2ed]">Audit the solver:</span> click{" "}
+                    <strong className="font-medium">Inspect ↗</strong> on either card (or press{" "}
+                    <kbd className="rounded border border-[#d8ded8] px-1 text-xs dark:border-[#35433b]">I</kbd>) to see
+                    free-flow ETAs, predicted delays, ETA scenarios, arrival order, and the exact decision trace.
+                  </li>
+                </ul>
+              </div>
+            </section>
+
+            <section>
+              <h3 className="text-xl font-semibold">Measured results across all 7 scenarios</h3>
+              <p className="mt-3 text-sm leading-6 text-[#52645b] dark:text-[#b7c4bc]">
+                Every scenario is a clean, validated pair. Positive values mean CP-SAT finished with less wait or
+                earlier fleet completion. Notice scenario 07: global assignment cuts drop-off wait by{" "}
+                <strong className="font-semibold text-[#192621] dark:text-[#edf2ed]">33.8%</strong> (77.6 vehicle-s),
+                even though the last vehicle finishes 34.4 s later — illustrating the real trade-off between queue
+                waiting and routing/service order across two rows.
+              </p>
+              <div className="mt-4 overflow-x-auto border-y border-[#d8ded8] dark:border-[#35433b]">
+                <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#d8ded8] text-xs uppercase tracking-[0.08em] text-[#52645b] dark:border-[#35433b] dark:text-[#aebdb4]">
+                      <th className="py-2.5 pr-4 font-semibold">Scenario</th>
+                      <th className="py-2.5 pr-4 font-semibold">Set</th>
+                      <th className="py-2.5 pr-4 text-right font-semibold">Wait (JAS → CP-SAT)</th>
+                      <th className="py-2.5 pr-4 text-right font-semibold">Wait saved</th>
+                      <th className="py-2.5 text-right font-semibold">Finish delta</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#e4e8e4] tabular-nums dark:divide-[#28332d]">
+                    {[
+                      ["01 · Reorder farthest-point fill", "Swaps", "52.8 → 0.0 s", "52.8 s (100%)", "77.8 s faster"],
+                      ["02 · Exchange after loop", "Swaps", "28.4 → 17.8 s", "10.6 s (37.3%)", "26.2 s faster"],
+                      ["03 · Truck E + 180s blockage", "Swaps", "754.0 → 704.2 s", "49.8 s (6.6%)", "71.6 s faster"],
+                      ["04 · Fill 4 slots (FIFO)", "Assign", "33.6 → 0.0 s", "33.6 s (100%)", "58.2 s faster"],
+                      ["05 · Fill 5 slots (staggered)", "Assign", "13.0 → 0.0 s", "13.0 s (100%)", "24.2 s faster"],
+                      ["06 · Converging 6-truck peak", "Assign", "21.0 → 7.4 s", "13.6 s (64.8%)", "11.6 s faster"],
+                      ["07 · Balance 6 across 2 rows", "Assign", "229.4 → 151.8 s", "77.6 s (33.8%)", "34.4 s longer"],
+                    ].map(([name, group, wait, saved, finish]) => (
+                      <tr key={name}>
+                        <td className="py-2.5 pr-4 font-medium">{name}</td>
+                        <td className="py-2.5 pr-4 text-[#52645b] dark:text-[#aebdb4]">{group}</td>
+                        <td className="py-2.5 pr-4 text-right text-[#52645b] dark:text-[#aebdb4]">{wait}</td>
+                        <td className="py-2.5 pr-4 text-right font-semibold text-[#188c56] dark:text-[#6ce3cb]">{saved}</td>
+                        <td className={`py-2.5 text-right ${finish.includes("longer") ? "text-[#a9482e] dark:text-[#f18a68]" : "text-[#52645b] dark:text-[#aebdb4]"}`}>
+                          {finish}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-xs leading-5 text-[#65756c] dark:text-[#9eadA3]">
+                Tip: jump straight to <strong className="font-medium">Results →</strong> in the player at any time to
+                inspect the per-vehicle route, wait, and cycle-time breakdown for that scenario. A leading vehicle&apos;s
+                own service may be excluded from its optimizer delay input when that self-delay is not caused by
+                upstream traffic.
+              </p>
+            </section>
+          </div>
+
             <footer className="mt-16 flex flex-wrap items-center justify-between gap-5 border-t border-[#d8ded8] pt-6 dark:border-[#35433b]">
               <p className="text-sm text-[#65756c] dark:text-[#9eadA3]">Predictive Delay Engine / Autonomous fleet systems</p>
               <Link
