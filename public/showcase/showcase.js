@@ -615,6 +615,127 @@ function savings(value, unit = "s") {
   return `${number(Math.abs(value))} ${unit} ${value > 0 ? "saved" : "longer"}`;
 }
 
+function swapRows(current) {
+  const rows = [];
+  for (const d of ordered(current?.treatment?.decisions || [])) {
+    if (d.event !== "applied") continue;
+    for (const s of d.swaps || []) {
+      rows.push({
+        time_s: stamp(d),
+        vehicle_id: s.vehicle_id,
+        from_slot: s.from_slot_id,
+        to_slot: s.to_slot_id,
+        expected_wait_saved_s: d.expected_wait_saved_s,
+      });
+    }
+  }
+  return rows;
+}
+
+function assignmentRows(current) {
+  const pairs = new Map();
+  for (const key of ["control", "treatment"]) {
+    for (const job of current?.[key]?.jobs || []) {
+      const id = JSON.stringify([job.vehicle_id, job.job_id]);
+      if (!pairs.has(id)) pairs.set(id, {});
+      pairs.get(id)[key] = job;
+    }
+  }
+  return [...pairs.values()].map(({ control: c, treatment: t }) => {
+    const control_slot = c?.final_dropoff ?? c?.initial_dropoff ?? "—";
+    const treatment_slot = t?.final_dropoff ?? t?.initial_dropoff ?? "—";
+    return {
+      vehicle_id: (c || t).vehicle_id,
+      control_slot,
+      treatment_slot,
+      changed: control_slot !== treatment_slot,
+      control_wait_s: c?.dropoff_wait_s,
+      treatment_wait_s: t?.dropoff_wait_s,
+      wait_saved_s: finite(c?.dropoff_wait_s) && finite(t?.dropoff_wait_s)
+        ? c.dropoff_wait_s - t.dropoff_wait_s : null,
+      cycle_saved_s: finite(c?.cycle_time_s) && finite(t?.cycle_time_s)
+        ? c.cycle_time_s - t.cycle_time_s : null,
+    };
+  }).sort((a, b) => a.vehicle_id.localeCompare(b.vehicle_id));
+}
+
+function signedDelta(value) {
+  if (!finite(value) || issues.length) return "—";
+  if (Math.abs(value) < 0.05) return "0 s";
+  return `${value > 0 ? "+" : "−"}${number(Math.abs(value))} s`;
+}
+
+function renderOutcomes() {
+  const box = $("outcomes");
+  const isAssign = groupOf(scene) === "assignment";
+  const a = scene.control;
+  const pct = !issues.length && a.wait_s > 0 && finite(scene.wait_saved_s)
+    ? ` (${number(100 * scene.wait_saved_s / a.wait_s)}%)` : "";
+  const head = el("div", null, "line outcomes-head");
+  const headline = `Wait saved: ${signedDelta(scene.wait_saved_s)}${pct} · Finish saved: ${signedDelta(scene.finish_saved_s)}`;
+  head.append(el("h2", isAssign ? "Assignment difference" : "Swap summary"), el("span", headline, "outcomes-meta"));
+  box.replaceChildren(head);
+  const assign = assignmentRows(scene);
+  if (isAssign) {
+    box.append(table(
+      ["Vehicle", sides.control, sides.treatment, "Changed", "Wait (JAS → CP-SAT)", "Wait saved", "Cycle saved"],
+      assign.map(r => [
+        r.vehicle_id,
+        r.control_slot,
+        r.treatment_slot,
+        r.changed ? "Yes" : "Same",
+        `${seconds(r.control_wait_s)} → ${seconds(r.treatment_wait_s)}`,
+        signedDelta(r.wait_saved_s),
+        signedDelta(r.cycle_saved_s),
+      ]),
+    ));
+  } else {
+    const swaps = swapRows(scene);
+    if (swaps.length) {
+      const wrap = el("div", null, "table-wrap"), grid = el("table");
+      const thRow = grid.createTHead().insertRow(), body = grid.createTBody();
+      for (const title of ["Time", "Vehicle", "Move", "Expected plan wait saved"]) thRow.append(el("th", title));
+      for (const s of swaps) {
+        const row = body.insertRow();
+        row.dataset.time = s.time_s;
+        const jump = el("button", seconds(s.time_s), "swap-jump");
+        jump.title = `Jump to ${seconds(s.time_s)}`;
+        jump.onclick = () => seek(s.time_s);
+        const timeCell = row.insertCell();
+        timeCell.append(jump);
+        row.append(
+          el("td", s.vehicle_id),
+          el("td", `${s.from_slot} → ${s.to_slot}`),
+          el("td", seconds(s.expected_wait_saved_s)),
+        );
+      }
+      wrap.append(grid);
+      box.append(wrap);
+    } else {
+      box.append(el("p", "No swaps applied in this scenario."));
+    }
+    box.append(table(
+      ["Vehicle", "Base JAS slot", "Final slot", "Wait (JAS → swaps)", "Wait saved", "Cycle saved"],
+      assign.map(r => [
+        r.vehicle_id,
+        r.control_slot,
+        r.treatment_slot,
+        `${seconds(r.control_wait_s)} → ${seconds(r.treatment_wait_s)}`,
+        signedDelta(r.wait_saved_s),
+        signedDelta(r.cycle_saved_s),
+      ]),
+    ));
+  }
+  box.hidden = false;
+  syncOutcomeHighlight();
+}
+
+function syncOutcomeHighlight() {
+  for (const row of $("outcomes").querySelectorAll("tr[data-time]")) {
+    row.classList.toggle("reached", Number(row.dataset.time) <= time);
+  }
+}
+
 function renderResults() {
   const a = scene.control, b = scene.treatment, box = $("results");
   const meta = setMeta[groupOf(scene)];
@@ -680,6 +801,7 @@ function render(value) {
   $("summary").textContent = time < end ? "Measured wait · pending completion"
     : `Measured wait · ${savings(scene.wait_saved_s, "vehicle-s")}`;
   if (time >= end && $("results").hidden) renderResults();
+  if (!$("outcomes").hidden) syncOutcomeHighlight();
   if (issues.length) $("warning").textContent = time >= end
     ? `Comparison withheld · ${issues.join(" / ")}`
     : "Comparison withheld · See Results for validation issues.";
@@ -907,6 +1029,7 @@ async function openScene(meta, value) {
     $("quality").classList.toggle("degraded", !!issues.length);
     $("warning").hidden = !issues.length;
     setupTimeline();
+    renderOutcomes();
     const assignment = scene.treatment.decisions.find(d => d.event === "assigned")?.sim_time_s;
     const firstJob = Math.min(...scene.control.jobs.map(job => job.assigned_s).filter(finite));
     seek(finite(value) ? value : finite(assignment) ? assignment : finite(firstJob) ? firstJob : start);
